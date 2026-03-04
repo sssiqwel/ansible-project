@@ -1,0 +1,40 @@
+---
+- name: "Сценарий 3: Обновление системы и перезагрузка"
+  hosts: all
+  become: yes
+  
+  tasks:
+    - name: "1. Обновление кэша пакетов"
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+    
+    - name: "2. Обновление всех пакетов"
+      apt:
+        upgrade: dist
+        autoremove: yes
+        autoclean: yes
+    
+    - name: "3. Проверка необходимости перезагрузки"
+      stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+    
+    - name: "4. Перезагрузка сервера (если требуется)"
+      reboot:
+        msg: "Перезагрузка после обновления системы"
+        reboot_timeout: 300
+      when: reboot_required.stat.exists
+    
+    - name: "5. Ожидание возвращения сервера"
+      wait_for_connection:
+        delay: 10
+        timeout: 60
+    
+    - name: "6. Проверка времени работы после перезагрузки"
+      command: uptime
+      register: uptime_result
+    
+    - name: "7. Вывод информации"
+      debug:
+        msg: "{{ uptime_result.stdout }}"

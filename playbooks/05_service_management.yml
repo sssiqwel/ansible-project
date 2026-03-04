@@ -1,0 +1,32 @@
+---
+- name: "Сценарий 5: Управление сервисами"
+  hosts: all
+  become: yes
+  vars:
+    services:
+      - name: "nginx"
+        state: "started"
+        enabled: yes
+      - name: "ssh"
+        state: "started"
+        enabled: yes
+  
+  tasks:
+    - name: "1. Запуск и остановка сервисов"
+      service:
+        name: "{{ item.name }}"
+        state: "{{ item.state }}"
+        enabled: "{{ item.enabled }}"
+      loop: "{{ services }}"
+    
+    - name: "2. Проверка статуса сервисов"
+      command: "systemctl status {{ item.name }} --no-pager"
+      loop: "{{ services }}"
+      register: service_status
+      changed_when: false
+      failed_when: false
+    
+    - name: "3. Вывод статуса"
+      debug:
+        msg: "{{ item.item.name }}: {{ '✅ РАБОТАЕТ' if 'active (running)' in item.stdout else '❌ НЕ РАБОТАЕТ' }}"
+      loop: "{{ service_status.results }}"

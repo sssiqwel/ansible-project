@@ -1,0 +1,6 @@
+---
+- name: "Установка Nginx"
+  apt:
+    name: nginx
+    state: present
+  become: yes

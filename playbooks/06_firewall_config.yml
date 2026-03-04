@@ -1,0 +1,42 @@
+---
+- name: "Сценарий 6: Настройка файрвола"
+  hosts: all
+  become: yes
+  vars:
+    firewall_ports:
+      - { port: 22, proto: 'tcp' }   # SSH
+      - { port: 80, proto: 'tcp' }   # HTTP
+      - { port: 443, proto: 'tcp' }  # HTTPS
+  
+  tasks:
+    - name: "1. Установка ufw (для Ubuntu/Debian)"
+      apt:
+        name: ufw
+        state: present
+    
+    - name: "2. Настройка правил по умолчанию"
+      ufw:
+        direction: "{{ item }}"
+        policy: deny
+      loop:
+        - incoming
+        - outgoing
+    
+    - name: "3. Разрешение портов"
+      ufw:
+        rule: allow
+        port: "{{ item.port }}"
+        proto: "{{ item.proto }}"
+      loop: "{{ firewall_ports }}"
+    
+    - name: "4. Включение файрвола"
+      ufw:
+        state: enabled
+    
+    - name: "5. Статус файрвола"
+      command: ufw status verbose
+      register: ufw_status
+    
+    - name: "6. Вывод статуса"
+      debug:
+        msg: "{{ ufw_status.stdout }}"

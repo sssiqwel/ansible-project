@@ -1,0 +1,47 @@
+---
+- name: "Сценарий 7: Установка PostgreSQL"
+  hosts: databases
+  become: yes
+  vars:
+    postgresql_version: "14"
+    db_name: "myapp"
+    db_user: "myapp_user"
+    db_password: "StrongPassword123"
+  
+  tasks:
+    - name: "1. Установка PostgreSQL"
+      apt:
+        name:
+          - "postgresql-{{ postgresql_version }}"
+          - "python3-psycopg2"
+        state: present
+        update_cache: yes
+    
+    - name: "2. Запуск PostgreSQL"
+      service:
+        name: "postgresql"
+        state: started
+        enabled: yes
+    
+    - name: "3. Создание пользователя БД"
+      become_user: postgres
+      postgresql_user:
+        name: "{{ db_user }}"
+        password: "{{ db_password }}"
+        role_attr_flags: CREATEDB
+    
+    - name: "4. Создание базы данных"
+      become_user: postgres
+      postgresql_db:
+        name: "{{ db_name }}"
+        owner: "{{ db_user }}"
+        encoding: UTF-8
+    
+    - name: "5. Проверка установки"
+      command: "psql --version"
+      become_user: postgres
+      register: pg_version
+    
+    - name: "6. Информация об установке"
+      debug:
+        msg: "{{ pg_version.stdout }}"

@@ -1,0 +1,49 @@
+---
+- name: "Сценарий 9: Замена строк в файле"
+  hosts: webservers
+  become: yes
+  vars:
+    file_path: "/var/www/html/index.html"
+    old_text: "Welcome"
+    new_text: "Добро пожаловать"
+  
+  tasks:
+    - name: "1. Создание тестового файла (если не существует)"
+      copy:
+        content: |
+          <html>
+          <head><title>Welcome</title></head>
+          <body>
+            <h1>Welcome to our site!</h1>
+            <p>This is a test page.</p>
+          </body>
+          </html>
+        dest: "{{ file_path }}"
+        force: no
+    
+    - name: "2. Замена текста в файле"
+      ansible.builtin.lineinfile:
+        path: "{{ file_path }}"
+        regexp: "{{ old_text }}"
+        line: "{{ new_text }}"
+        backrefs: yes
+    
+    - name: "3. Замена всех вхождений в строках"
+      ansible.builtin.replace:
+        path: "{{ file_path }}"
+        regexp: "{{ old_text }}"
+        replace: "{{ new_text }}"
+    
+    - name: "4. Добавление строки в файл (если отсутствует)"
+      ansible.builtin.lineinfile:
+        path: "{{ file_path }}"
+        line: "<!-- Updated by Ansible -->"
+        insertafter: EOF
+    
+    - name: "5. Просмотр измененного файла"
+      command: "cat {{ file_path }}"
+      register: file_content
+    
+    - name: "6. Вывод содержимого"
+      debug:
+        msg: "{{ file_content.stdout }}"

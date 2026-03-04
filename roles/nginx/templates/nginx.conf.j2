@@ -1,6 +1,6 @@
 server {
     listen {{ nginx_port }};
+    server_name {{ nginx_server_name }};
     root {{ document_root }};
     index index.html;
-    server_name {{ nginx_server_name }};
 }

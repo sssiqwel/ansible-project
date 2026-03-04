@@ -1,0 +1,38 @@
+---
+- name: "Сценарий 4: Резервное копирование конфигурационных файлов"
+  hosts: all
+  become: yes
+  vars:
+    backup_dir: "/backup/configs/{{ ansible_date_time.date }}"
+    config_files:
+      - /etc/nginx/nginx.conf
+      - /etc/ssh/sshd_config
+      - /etc/hosts
+      - /etc/fstab
+  
+  tasks:
+    - name: "1. Создание директории для бэкапов"
+      file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: '0755'
+    
+    - name: "2. Копирование конфигурационных файлов"
+      copy:
+        src: "{{ item }}"
+        dest: "{{ backup_dir }}/"
+        remote_src: yes
+        mode: '0644'
+      loop: "{{ config_files }}"
+      ignore_errors: yes
+    
+    - name: "3. Создание архива"
+      archive:
+        path: "{{ backup_dir }}"
+        dest: "{{ backup_dir }}.tar.gz"
+        format: gz
+        remove: yes
+    
+    - name: "4. Информация о созданном бэкапе"
+      debug:
+        msg: "Бэкап создан: {{ backup_dir }}.tar.gz"
