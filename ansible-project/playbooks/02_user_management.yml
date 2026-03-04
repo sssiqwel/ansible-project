@@ -1,0 +1,19 @@
+---
+- name: "Создание пользователя"
+  hosts: all
+  become: yes
+  vars:
+    new_users:
+      - name: "newadmin"
+        groups: "sudo"
+        password: "{{ '123' | password_hash('sha512') }}"
+  
+  tasks:
+    - name: "Создание пользователя"
+      user:
+        name: "{{ item.name }}"
+        groups: "{{ item.groups }}"
+        password: "{{ item.password }}"
+        shell: /bin/bash
+        create_home: yes
+      loop: "{{ new_users }}"

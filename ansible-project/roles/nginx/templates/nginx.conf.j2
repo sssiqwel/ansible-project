@@ -1,0 +1,6 @@
+server {
+    listen {{ nginx_port }};
+    root {{ document_root }};
+    index index.html;
+    server_name {{ nginx_server_name }};
+}

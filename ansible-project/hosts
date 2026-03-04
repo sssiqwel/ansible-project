@@ -1,0 +1,8 @@
+[webservers]
+10.0.2.101 ansible_user=ubuntu
+cat > hosts << 'EOF'
+[webservers]
+10.0.2.101 ansible_user=ubuntu
+
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3

@@ -1,0 +1,19 @@
+---
+- name: "Обновление кэша пакетов"
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  become: yes
+
+- name: "Установка Nginx"
+  apt:
+    name: nginx
+    state: present
+  become: yes
+  notify: restart nginx
+
+- name: "Создание тестовой страницы"
+  copy:
+    content: "<h1>Nginx установлен через Ansible в Codespaces!</h1>"
+    dest: /var/www/html/index.html
+  become: yes
